@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useCart } from '@/context/cart-context';
 import { useCatalog } from '@/context/catalog-context';
+import { urunSayfasindanSepete } from '@/lib/arama';
 
 export default function UrunDetayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -101,6 +102,7 @@ export default function UrunDetayScreen() {
             <Pressable
               onPress={() => {
                 addToCart(product, secilenAdet);
+                urunSayfasindanSepete(product.id);
                 setAdet(1);
               }}
               className="flex-1 items-center rounded-2xl bg-primary-500 py-4">

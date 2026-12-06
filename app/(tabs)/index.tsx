@@ -20,6 +20,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { useCart } from '@/context/cart-context';
 import { useAuth } from '@/context/auth-context';
 import { useCatalog, type Category } from '@/context/catalog-context';
+import { useAramaKaydi, useUrunArama } from '@/lib/arama';
 import { kampanyaKosullari, kampanyaSurdeMi } from '@/lib/kampanya';
 
 const { width } = Dimensions.get('window');
@@ -37,11 +38,12 @@ export default function MarketScreen() {
   const { items, addToCart, increase, decrease, unreadNotificationCount } = useCart();
   const { categories, products, loading, error, refresh } = useCatalog();
 
-  const filtrelenmisUrunler = useMemo(() => {
-    return products.filter((urun) =>
-      urun.ad.toLocaleLowerCase('tr').includes(aramaKelimesi.toLocaleLowerCase('tr'))
-    );
-  }, [products, aramaKelimesi]);
+  const urunEslesir = useUrunArama(products, categories);
+  const filtrelenmisUrunler = useMemo(
+    () => products.filter((urun) => urunEslesir(urun, aramaKelimesi)),
+    [products, aramaKelimesi, urunEslesir]
+  );
+  const aramaEtkilesimi = useAramaKaydi(aramaKelimesi, filtrelenmisUrunler.length, 'ana');
 
   const miktarBul = (productId: string) => items.find((item) => item.product.id === productId)?.miktar ?? 0;
 
@@ -142,9 +144,13 @@ export default function MarketScreen() {
             product={item}
             width={CARD_WIDTH}
             miktar={miktarBul(item.id)}
-            onAdd={() => addToCart(item)}
+            onAdd={() => {
+              addToCart(item);
+              aramaEtkilesimi('sepete_eklendi', item.id);
+            }}
             onIncrease={() => increase(item.id)}
             onDecrease={() => decrease(item.id)}
+            onAc={() => aramaEtkilesimi('urun_acildi', item.id)}
           />
         )}
       />

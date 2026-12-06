@@ -35,6 +35,9 @@ export function Nav() {
           <Link href="/reports" className={linkClass('/reports')}>
             Kârlılık
           </Link>
+          <Link href="/searches" className={linkClass('/searches')}>
+            Aramalar
+          </Link>
           <Link href="/campaigns" className={linkClass('/campaigns')}>
             Kampanyalar
           </Link>

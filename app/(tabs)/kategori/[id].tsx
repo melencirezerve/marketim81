@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProductCard } from '@/components/ProductCard';
 import { useCart } from '@/context/cart-context';
 import { useCatalog } from '@/context/catalog-context';
+import { useAramaKaydi, useUrunArama } from '@/lib/arama';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = (width - 20 * 2 - 12) / 2;
@@ -37,6 +38,7 @@ export default function KategoriDetayScreen() {
   const { categories, products, loading, error, refresh } = useCatalog();
 
   const aktifKategori = categories.find((k) => k.id === aktifId);
+  const urunEslesir = useUrunArama(products, categories);
 
   useEffect(() => {
     setAktifAltKategori(TUM_ALT_KATEGORILER);
@@ -58,10 +60,10 @@ export default function KategoriDetayScreen() {
       const kategoriUyum = aktifId === 'tumu' || urun.categoryIds.includes(aktifId);
       const altKategoriUyum =
         aktifAltKategori === TUM_ALT_KATEGORILER || urun.altKategori === aktifAltKategori;
-      const isimUyum = urun.ad.toLocaleLowerCase('tr').includes(aramaKelimesi.toLocaleLowerCase('tr'));
-      return kategoriUyum && altKategoriUyum && isimUyum;
+      return kategoriUyum && altKategoriUyum && urunEslesir(urun, aramaKelimesi);
     });
-  }, [aktifId, products, aktifAltKategori, aramaKelimesi]);
+  }, [aktifId, products, aktifAltKategori, aramaKelimesi, urunEslesir]);
+  const aramaEtkilesimi = useAramaKaydi(aramaKelimesi, urunler.length, 'kategori', aktifId);
 
   const miktarBul = (productId: string) => items.find((item) => item.product.id === productId)?.miktar ?? 0;
 
@@ -206,9 +208,13 @@ export default function KategoriDetayScreen() {
             product={item}
             width={CARD_WIDTH}
             miktar={miktarBul(item.id)}
-            onAdd={() => addToCart(item)}
+            onAdd={() => {
+              addToCart(item);
+              aramaEtkilesimi('sepete_eklendi', item.id);
+            }}
             onIncrease={() => increase(item.id)}
             onDecrease={() => decrease(item.id)}
+            onAc={() => aramaEtkilesimi('urun_acildi', item.id)}
           />
         )}
       />

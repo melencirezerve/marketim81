@@ -11,6 +11,7 @@ export function ProductCard({
   onAdd,
   onIncrease,
   onDecrease,
+  onAc,
 }: {
   product: Product;
   width: number;
@@ -18,6 +19,8 @@ export function ProductCard({
   onAdd: () => void;
   onIncrease: () => void;
   onDecrease: () => void;
+  // Ürün sayfası açılmadan hemen önce (arama analizi için).
+  onAc?: () => void;
 }) {
   const tukendi = product.stok <= 0;
   const stokDoldu = miktar >= product.stok;
@@ -26,7 +29,11 @@ export function ProductCard({
     <View
       style={{ width: cardWidth }}
       className="overflow-hidden rounded-3xl border border-surface bg-white p-3">
-      <Pressable onPress={() => router.push({ pathname: '/urun/[id]', params: { id: product.id } })}>
+      <Pressable
+        onPress={() => {
+          onAc?.();
+          router.push({ pathname: '/urun/[id]', params: { id: product.id } });
+        }}>
         <View className="mb-3 h-28 items-center justify-center overflow-hidden rounded-2xl bg-surface">
           <Image
             source={{ uri: product.gorsel }}
